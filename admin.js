@@ -38,14 +38,7 @@
   const pad = n => String(n).padStart(2, '0');
   const cmp = (a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: 'base', numeric: true });
 
-  // The server reads both the action and the area manager from the key "a", so addName and
-  // editName can never send an area manager (it arrives as the action and gives "Unknown action").
-  // Import sends rows as [name, FMS, area manager], which works, so names are added through it.
-  async function importOne(r, f, a, label) {
-    const res = await call('importNames', { mode: 'add', rows: [[r, f, a]], fileName: label });
-    if (!res.added) throw new Error(`${r} is already on the list.`);
-  }
-
+  // "a" is the action name, so payloads must never use the key "a" (the area manager is "am").
   function call(action, payload) {
     return new Promise((resolve, reject) => {
       A.api(Object.assign({ a: action, pw: A.pw }, payload || {}), 45000, (err, r) => {
@@ -717,7 +710,7 @@
       if (st.names.some(n => norm(n[0]) === norm(r))) { toast(`${r} is already on the list.`, 'error'); return; }
       const b = $('button[type=submit]', f); b.disabled = true;
       try {
-        await importOne(r, fm, a, 'Added by hand');
+        await call('addName', { r, f: fm, am: a });
         toast(`${r} added.`);
         f.r.value = ''; f.r.focus();
         await loadData(true);
@@ -781,15 +774,7 @@
         if (norm(nr) !== row.key && st.names.some(n => norm(n[0]) === norm(nr))) { toast(`${nr} is already on the list.`, 'error'); return; }
         b.disabled = true;
         try {
-          // Not editName: see importOne. Delete the old row, then import the new one;
-          // if the import fails, put the old row back.
-          await call('deleteName', { r: row.name });
-          try {
-            await importOne(nr, nf, na, 'Edited by hand: ' + row.name);
-          } catch (err) {
-            try { await importOne(row.name, row.fms, row.am, 'Edit undone: ' + row.name); } catch (e2) { /* reported below */ }
-            throw err;
-          }
+          await call('editName', { old: row.name, r: nr, f: nf, am: na });
           st.editing = null;
           toast('Saved. Attendance already recorded is not changed.');
           await loadData(true);
