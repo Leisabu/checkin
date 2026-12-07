@@ -12,7 +12,16 @@ var CONFIG = {
   WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbw2RCR9xIWPrI9egizxz_zzIcIAAFZDK_G6KGlfjjfy7lfd3ZOZqnrsqwAc2uTMJsVugg/exec',
 
   // How often (seconds) the page re-checks if registration is open. 30 is a good value.
-  STATUS_CHECK_SECONDS: 30
+  STATUS_CHECK_SECONDS: 30,
+
+  // People with no supervisor: no "FMS: ..." line is shown under their name.
+  // Write each name exactly as it appears in the name list (capitals and spaces don't matter).
+  NO_SUPERVISOR: [
+    'BURGOS, LOUIE JAYE',
+    'DE LUNA, TYRONE AMBROSE',
+    'SANTOS, HAROLD',
+    'LIM, JOANNE'
+  ]
 };
 /* ============================ END OF CONFIG ============================== */
 
@@ -140,10 +149,14 @@ var CONFIG = {
   function applyNames(data, v) {
     if (!data || !data.n) return;
     S.names = []; S.norms = []; S.fmsOf = []; S.fms = data.fms || [];
+    var noSup = {};
+    var list = CONFIG.NO_SUPERVISOR || [];
+    for (var k = 0; k < list.length; k++) noSup[norm(list[k])] = true;
     for (var i = 0; i < data.n.length; i++) {
+      var key = norm(data.n[i][0]);
       S.names.push(data.n[i][0]);
-      S.fmsOf.push(S.fms[data.n[i][1]] || '');
-      S.norms.push(norm(data.n[i][0]));
+      S.fmsOf.push(noSup[key] ? '' : (S.fms[data.n[i][1]] || ''));
+      S.norms.push(key);
     }
     S.v = v || '';
     if (S.picked >= 0) unpick(false);
