@@ -35,7 +35,7 @@ var CONFIG = {
 (function () {
   'use strict';
 
-  var VERSION = '1';
+  var VERSION = '2';
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MAX_RESULTS = 40;
