@@ -14,14 +14,21 @@ var CONFIG = {
   // How often (seconds) the page re-checks if registration is open. 30 is a good value.
   STATUS_CHECK_SECONDS: 30,
 
-  // People with no supervisor: no "FMS: ..." line is shown under their name.
+  // People with no supervisor: no "SUPERVISOR: ..." line is shown under their name.
   // Write each name exactly as it appears in the name list (capitals and spaces don't matter).
   NO_SUPERVISOR: [
     'BURGOS, LOUIE JAYE',
     'DE LUNA, TYRONE AMBROSE',
     'SANTOS, HAROLD',
     'LIM, JOANNE'
-  ]
+  ],
+
+  // People whose supervisor is shown differently from the name list: 'Name in the list': 'Supervisor to show'.
+  SUPERVISOR_OVERRIDE: {
+    'POLICARPIO ENRIQUEZ': 'CAPAPAS, TRISHA SOLIS',
+    'MARWIN EMNAS': 'CAPAPAS, TRISHA SOLIS',
+    'BRYAN ALFRED LACUSONG': 'CAPAPAS, TRISHA SOLIS'
+  }
 };
 /* ============================ END OF CONFIG ============================== */
 
@@ -152,10 +159,15 @@ var CONFIG = {
     var noSup = {};
     var list = CONFIG.NO_SUPERVISOR || [];
     for (var k = 0; k < list.length; k++) noSup[norm(list[k])] = true;
+    var supOver = {};
+    var over = CONFIG.SUPERVISOR_OVERRIDE || {};
+    for (var o in over) if (Object.prototype.hasOwnProperty.call(over, o)) supOver[norm(o)] = over[o];
     for (var i = 0; i < data.n.length; i++) {
       var key = norm(data.n[i][0]);
       S.names.push(data.n[i][0]);
-      S.fmsOf.push(noSup[key] ? '' : (S.fms[data.n[i][1]] || ''));
+      var sup = noSup[key] ? '' : (supOver.hasOwnProperty(key) ? supOver[key] : (S.fms[data.n[i][1]] || ''));
+      if (/^\s*n\s*\/?\s*a\s*$/i.test(sup)) sup = ''; // "N/A" means no supervisor: show nothing
+      S.fmsOf.push(sup);
       S.norms.push(key);
     }
     S.v = v || '';
@@ -205,7 +217,7 @@ var CONFIG = {
       for (var i = 0; i < res.length && i < MAX_RESULTS; i++) {
         var ix = res[i][1];
         html += '<li role="option"><button type="button" class="opt" data-i="' + ix + '"><span class="opt-name">' +
-          esc(S.names[ix]) + '</span>' + (S.fmsOf[ix] ? '<span class="opt-sub">FMS: ' + esc(S.fmsOf[ix]) + '</span>' : '') +
+          esc(S.names[ix]) + '</span>' + (S.fmsOf[ix] ? '<span class="opt-sub">SUPERVISOR: ' + esc(S.fmsOf[ix]) + '</span>' : '') +
           '</button></li>';
       }
       if (res.length > MAX_RESULTS) html += '<li class="none">' + (res.length - MAX_RESULTS) + ' more. Keep typing to narrow it down.</li>';
@@ -244,7 +256,7 @@ var CONFIG = {
     hideList();
     show(el.clearQ, true);
     el.pickedName.textContent = S.names[i];
-    el.pickedSub.textContent = S.fmsOf[i] ? 'FMS: ' + S.fmsOf[i] : '';
+    el.pickedSub.textContent = S.fmsOf[i] ? 'SUPERVISOR: ' + S.fmsOf[i] : '';
     show(el.pickedSub, !!S.fmsOf[i]);
     show(el.picked, true);
     document.body.className = document.body.className.replace(/\s*searching/g, '');
