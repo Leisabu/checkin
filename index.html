@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5c0b0d">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>Attendance check-in · ActivAsia Pasko! Rakenrol Tayo!</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="testbar" class="testbar" hidden>TEST MODE: for testing only</div>
+
+<main id="checkin" class="page">
+  <header class="brand">
+    <img class="logo" src="logo.png" width="276" height="203" alt="ActivAsia Pasko! Rakenrol Tayo!">
+    <p id="today" class="today">&nbsp;</p>
+  </header>
+
+  <div id="closed" class="closed" hidden>
+    <p class="closed-title">Registration is closed.</p>
+    <p id="closedMsg" class="closed-msg" hidden></p>
+    <p id="closedHint" class="closed-hint" hidden></p>
+  </div>
+
+  <div id="notices" class="notices" aria-live="polite"></div>
+
+  <section class="form" id="form">
+    <h1 id="formTitle" class="form-title" hidden>Check my registration</h1>
+    <label for="q" class="label">Type your name</label>
+    <div class="search">
+      <input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"
+             enterkeyhint="search" placeholder="e.g. Juan Dela Cruz" aria-controls="list" aria-autocomplete="list">
+      <button id="clearQ" class="clear-q" type="button" aria-label="Clear" hidden>&times;</button>
+    </div>
+    <ul id="list" class="list" role="listbox" hidden></ul>
+    <p id="status" class="status">Loading the name list…</p>
+
+    <div id="picked" class="picked" hidden>
+      <p class="picked-label">Is this you?</p>
+      <p id="pickedName" class="picked-name"></p>
+      <p id="pickedSub" class="picked-sub"></p>
+      <button id="change" class="link" type="button">Not you? Change name</button>
+    </div>
+
+    <button id="go" class="go" type="button" disabled>REGISTER</button>
+  </section>
+
+  <p class="foot">
+    <a href="#" id="modeLink" class="foot-link">Check my registration</a>
+  </p>
+</main>
+
+<div id="pwBox" class="pw-overlay" hidden>
+  <form id="pwForm" class="pw-box" autocomplete="off">
+    <p class="pw-title">Admin</p>
+    <label for="pw" class="pw-label">Password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <p id="pwErr" class="pw-err" hidden></p>
+    <div class="pw-actions">
+      <button type="button" id="pwCancel" class="pw-btn pw-cancel">Cancel</button>
+      <button type="submit" id="pwOk" class="pw-btn pw-ok">Enter</button>
+    </div>
+  </form>
+</div>
+
+<div id="admin-root"></div>
+
+<div id="fail" class="fail" hidden>
+  <p><strong>This page could not start.</strong></p>
+  <p>Please check your signal and reload the page. If it still does not work, open this link in Chrome.</p>
+</div>
+<noscript><div class="fail"><p><strong>This page needs JavaScript.</strong></p><p>Please open this link in Chrome.</p></div></noscript>
+
+<script>
+  // If the app does not start within 12 seconds (very old browser or no signal), show a plain message.
+  setTimeout(function () {
+    if (!window.AA_READY) {
+      var f = document.getElementById('fail'); if (f) f.removeAttribute('hidden');
+      var c = document.getElementById('checkin'); if (c) c.style.display = 'none';
+    }
+  }, 12000);
+</script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
