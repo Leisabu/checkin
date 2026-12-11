@@ -60,7 +60,8 @@ var CONFIG = {
     'ESPARES, EJ': 'MARFA, AILEEN',
     'VELASCO, ERIC JOHN': 'MARFA, AILEEN',
     'OGSIMER, ARVIN BRYAN': 'MARFA, AILEEN',
-    'CANILANG, CARLOS JAYCE': 'MARFA, AILEEN'
+    'CANILANG, CARLOS JAYCE': 'MARFA, AILEEN',
+    'AGUSTIN, JERWIN PASCUAL': 'ICALIA, REY FRANCIS MIRANDA'
   }
 };
 /* ============================ END OF CONFIG ============================== */
